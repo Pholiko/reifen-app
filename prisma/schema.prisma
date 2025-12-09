@@ -1,0 +1,68 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+
+
+model Company {
+  id        String   @id @default(uuid())
+  name      String
+  address   String?
+  email     String?
+  users     User[]
+  trucks    Truck[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  role      String   @default("DRIVER") // ADMIN, MANAGER, DRIVER
+  isActive  Boolean  @default(true)
+  name      String?
+  
+  company   Company? @relation(fields: [companyId], references: [id])
+  companyId String?
+  
+  // Relations for Driver
+  uploads   TirePhoto[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Truck {
+  id           String      @id @default(uuid())
+  licensePlate String      @unique
+  name         String?
+  
+  company      Company?    @relation(fields: [companyId], references: [id])
+  companyId    String?
+
+  photos       TirePhoto[]
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+}
+
+model TirePhoto {
+  id        String   @id @default(uuid())
+  photoUrl  String
+  
+  truck     Truck    @relation(fields: [truckId], references: [id])
+  truckId   String
+  
+  driver    User?    @relation(fields: [driverId], references: [id])
+  driverId  String?
+
+  position  String?
+  status    String   @default("NEW") // NEW, OK, CHECK, CRITICAL
+  note      String?
+  createdAt DateTime @default(now())
+}
